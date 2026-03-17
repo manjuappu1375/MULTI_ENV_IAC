@@ -1,0 +1,6 @@
+name: my-pro-1
+runtime: go
+description: My_Pro_1 - Azure Infrastructure (VNet, VM, Storage) in Go
+
+config:
+  azure-native:location: eastus

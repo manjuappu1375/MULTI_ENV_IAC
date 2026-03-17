@@ -1,0 +1,8 @@
+name: my-pro-1
+runtime: go
+description: My_Pro_1 - GCP Infrastructure (VPC, VM, GCS) in Go
+
+config:
+  gcp:project: my-gcp-project-id     # ← replace with your GCP Project ID
+  gcp:region: us-central1
+  gcp:zone: us-central1-a

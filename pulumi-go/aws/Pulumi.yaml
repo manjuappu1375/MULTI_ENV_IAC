@@ -1,0 +1,6 @@
+name: my-pro-1
+runtime: go
+description: My_Pro_1 - AWS Infrastructure (VPC, EC2, S3) in Go
+
+config:
+  aws:region: us-east-1

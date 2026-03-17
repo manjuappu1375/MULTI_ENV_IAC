@@ -1,0 +1,11 @@
+{
+  "language": "go",
+  "app": "go run main.go",
+  "projectId": "my-pro-1",
+  "sendCrashReports": false,
+  "terraformProviders": [
+    "aws@~> 5.0"
+  ],
+  "terraformModules": [],
+  "context": {}
+}

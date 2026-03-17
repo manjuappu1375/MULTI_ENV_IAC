@@ -1,0 +1,94 @@
+name: my-pro-1
+runtime: yaml
+description: My_Pro_1 - GCP Infrastructure (VPC, VM, GCS)
+
+config:
+  gcp:project: my-gcp-project-id
+  gcp:region: us-central1
+  gcp:zone: us-central1-a
+
+resources:
+
+  My_Pro_1-vpc:
+    type: gcp:compute:Network
+    properties:
+      name: my-pro-1
+      autoCreateSubnetworks: false
+      tags:
+        Name: My_Pro_1
+
+  My_Pro_1-subnet:
+    type: gcp:compute:Subnetwork
+    properties:
+      name: my-pro-1
+      ipCidrRange: 10.0.1.0/24
+      region: us-central1
+      network: ${My_Pro_1-vpc.id}
+
+  My_Pro_1-route:
+    type: gcp:compute:Route
+    properties:
+      name: my-pro-1
+      network: ${My_Pro_1-vpc.id}
+      destRange: 0.0.0.0/0
+      nextHopGateway: global/gateways/default-internet-gateway
+      priority: 1000
+
+  My_Pro_1-fw-ssh:
+    type: gcp:compute:Firewall
+    properties:
+      name: my-pro-1-ssh
+      network: ${My_Pro_1-vpc.id}
+      allows:
+        - protocol: tcp
+          ports: ["22"]
+      sourceRanges: ["0.0.0.0/0"]
+      description: My_Pro_1 - Allow SSH
+
+  My_Pro_1-fw-http-https:
+    type: gcp:compute:Firewall
+    properties:
+      name: my-pro-1-http-https
+      network: ${My_Pro_1-vpc.id}
+      allows:
+        - protocol: tcp
+          ports: ["80", "443"]
+      sourceRanges: ["0.0.0.0/0"]
+      description: My_Pro_1 - Allow HTTP and HTTPS
+
+  My_Pro_1-fw-egress:
+    type: gcp:compute:Firewall
+    properties:
+      name: my-pro-1-egress
+      network: ${My_Pro_1-vpc.id}
+      direction: EGRESS
+      allows:
+        - protocol: all
+      destinationRanges: ["0.0.0.0/0"]
+      description: My_Pro_1 - Allow all outbound
+
+  My_Pro_1-vm:
+    type: gcp:compute:Instance
+    properties:
+      name: my-pro-1
+      machineType: e2-micro
+      zone: us-central1-a
+      bootDisk:
+        initializeParams:
+          image: debian-cloud/debian-11
+      networkInterfaces:
+        - network: ${My_Pro_1-vpc.id}
+          subnetwork: ${My_Pro_1-subnet.id}
+          accessConfigs:
+            - networkTier: PREMIUM   
+      tags:
+        Name: My_Pro_1
+
+  My_Pro_1-gcs:
+    type: gcp:storage:Bucket
+    properties:
+      name: my-pro-1-bucket
+      location: US
+      forceDestroy: true
+      labels:
+        name: my-pro-1

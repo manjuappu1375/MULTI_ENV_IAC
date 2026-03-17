@@ -1,0 +1,99 @@
+name: my-pro-1
+runtime: yaml
+description: My_Pro_1 - AWS Infrastructure (VPC, EC2, S3)
+
+config:
+  aws:region: us-east-1
+
+resources:
+  My_Pro_1-vpc:
+    type: aws:ec2:Vpc
+    properties:
+      cidrBlock: 10.0.0.0/16
+      enableDnsHostnames: true
+      enableDnsSupport: true
+      tags:
+        Name: My_Pro_1
+
+  My_Pro_1-igw:
+    type: aws:ec2:InternetGateway
+    properties:
+      vpcId: ${My_Pro_1-vpc.id}
+      tags:
+        Name: My_Pro_1
+
+  My_Pro_1-subnet:
+    type: aws:ec2:Subnet
+    properties:
+      vpcId: ${My_Pro_1-vpc.id}
+      cidrBlock: 10.0.1.0/24
+      availabilityZone: us-east-1a
+      mapPublicIpOnLaunch: true     
+      tags:
+        Name: My_Pro_1
+
+  My_Pro_1-rt:
+    type: aws:ec2:RouteTable
+    properties:
+      vpcId: ${My_Pro_1-vpc.id}
+      routes:
+        - cidrBlock: 0.0.0.0/0
+          gatewayId: ${My_Pro_1-igw.id}
+      tags:
+        Name: My_Pro_1
+
+  My_Pro_1-rt-assoc:
+    type: aws:ec2:RouteTableAssociation
+    properties:
+      subnetId: ${My_Pro_1-subnet.id}
+      routeTableId: ${My_Pro_1-rt.id}
+
+  My_Pro_1-sg:
+    type: aws:ec2:SecurityGroup
+    properties:
+      name: My_Pro_1
+      description: My_Pro_1 Security Group
+      vpcId: ${My_Pro_1-vpc.id}
+      ingress:
+        - description: SSH
+          protocol: tcp
+          fromPort: 22
+          toPort: 22
+          cidrBlocks: ["0.0.0.0/0"]
+        - description: HTTP
+          protocol: tcp
+          fromPort: 80
+          toPort: 80
+          cidrBlocks: ["0.0.0.0/0"]
+        - description: HTTPS
+          protocol: tcp
+          fromPort: 443
+          toPort: 443
+          cidrBlocks: ["0.0.0.0/0"]
+      egress:
+        - protocol: "-1"
+          fromPort: 0
+          toPort: 0
+          cidrBlocks: ["0.0.0.0/0"]
+      tags:
+        Name: My_Pro_1
+
+  My_Pro_1-ec2:
+    type: aws:ec2:Instance
+    properties:
+      ami: ami-0c02fb55956c7d316
+      instanceType: t2.micro
+      subnetId: ${My_Pro_1-subnet.id}
+      vpcSecurityGroupIds:
+        - ${My_Pro_1-sg.id}
+      associatePublicIpAddress: true
+      tags:
+        Name: My_Pro_1
+
+
+  My_Pro_1-s3:
+    type: aws:s3:BucketV2
+    properties:
+      bucket: my-pro-1-bucket
+      tags:
+        Name: My_Pro_1
