@@ -2,9 +2,10 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: multi-env-iac
+  description: Infrastructure as Code for multi-environment deployments (dev, stage, prod)
   annotations:
     github.com/project-slug: manjuappu1375/MULTI_ENV_IAC
 spec:
-  type: service
+  type: infrastructure
   lifecycle: production
   owner: guests
