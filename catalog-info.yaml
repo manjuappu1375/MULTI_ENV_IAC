@@ -1,0 +1,10 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: MULTI_ENV_IAC
+  annotations:
+    github.com/project-slug: manjuappu1375/MULTI_ENV_IAC
+spec:
+  type: IAC
+  lifecycle: production
+  owner: guests
